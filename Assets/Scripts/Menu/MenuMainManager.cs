@@ -2,7 +2,8 @@ using UnityEngine;
 
 public class MenuMainManager : MonoBehaviour
 {
-    public static MenuMainManager Instance;
+    // ENCAPSULATION
+    public static MenuMainManager Instance{ get; private set; }
 
     public string PlayerName;
     
