@@ -1,17 +1,28 @@
+using System;
 using UnityEngine;
 
+// INHERITANCE
 public class Car : Vehicles
 {
     public ParticleSystem smokeParticle;
+
+    // POLYMORPHISM
     protected override void Move()
     {
+        if (moveSpeed < maxSpeed)
+        {
+            moveSpeed += acceleration * Time.fixedDeltaTime;
+            moveSpeed = Mathf.Min(moveSpeed, maxSpeed);
+        }
+
         // Вычисляем вектор движения вперед (куда направлен синий вектор локальной оси Z)
         Vector3 forwardVelocity = transform.forward * moveSpeed;
 
         // Сохраняем текущую скорость по вертикали (чтобы работала гравитация), но меняем X и Z
-        rb.linearVelocity = new Vector3(forwardVelocity.x, rb.linearVelocity.y, forwardVelocity.z);    
+        rb.linearVelocity = new Vector3(forwardVelocity.x, rb.linearVelocity.y, forwardVelocity.z);
     }
 
+    // POLYMORPHISM
     protected override void TurnOn()
     {
         if (!smokeParticle.isPlaying)
@@ -20,6 +31,7 @@ public class Car : Vehicles
         }
     }
 
+    // POLYMORPHISM
     public override string GetData()
     {
         return base.GetData() + "Сargo minivan:\n" +

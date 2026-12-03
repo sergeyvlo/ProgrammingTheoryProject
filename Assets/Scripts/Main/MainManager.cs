@@ -1,10 +1,11 @@
 using UnityEngine;
 
+// INHERITANCE
 public class MainManager : MonoBehaviour
 {
     // ENCAPSULATION
     public static MainManager Instance { get; private set; }
-    
+
     public GameObject carPrefab;
     public GameObject planePrefab;
 
@@ -14,8 +15,11 @@ public class MainManager : MonoBehaviour
     private GameObject carPrefabLoc;
     private GameObject planePrefabLoc;
 
+    private float bound = 120;
+
     public bool IsTurnOn;
-    public bool IsMove;   
+    public bool IsMove;
+    public bool IsBound;
 
     void Awake()
     {
@@ -25,21 +29,21 @@ public class MainManager : MonoBehaviour
             return;
         }
 
-        Instance = this;       
-    }     
+        Instance = this;
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
-    {                
+    {
         SpawnVehicles();
     }
 
     // Update is called once per frame
     void Update()
     {
-        if(carPrefabLoc.transform.position.z >= 120)
+        if (carPrefabLoc.transform.position.z >= bound)
         {
-            Reset();
+            IsBound = true;
         }
     }
 
@@ -50,6 +54,7 @@ public class MainManager : MonoBehaviour
         planePrefabLoc = Instantiate(planePrefab, planePosition, planePrefab.transform.rotation);
     }
 
+    // ABSTRACTION
     public string GetDataInfo()
     {
         Car carScript = carPrefab.GetComponent<Car>();
@@ -57,7 +62,7 @@ public class MainManager : MonoBehaviour
 
         return carScript.GetData() + "\n" + planeScript.GetData();
     }
-    
+
     public void TurnOn()
     {
         IsTurnOn = true;
@@ -68,14 +73,15 @@ public class MainManager : MonoBehaviour
         IsMove = true;
     }
 
+    // ABSTRACTION
     public void Reset()
     {
         IsTurnOn = false;
         IsMove = false;
-        
+
         Rigidbody carRb = carPrefabLoc.GetComponent<Rigidbody>();
         carRb.linearVelocity = Vector3.zero;
-       
+
         Rigidbody planeRb = planePrefabLoc.GetComponent<Rigidbody>();
         planeRb.linearVelocity = Vector3.zero;
 

@@ -1,29 +1,55 @@
 using UnityEngine;
 
+// INHERITANCE
 public class Plane : Vehicles
 {
     [SerializeField]
     private float rotateSpeed = 0.5f;
-    private GameObject propeler;    
+    private GameObject propeler;
 
+    [SerializeField] private float liftForce = 5f;       // Скорость набора высоты
+    [SerializeField] private float pitchSpeed = 15f;     // Скорость наклона носа вверх
+    [SerializeField] private float maxPitchAngle = 20f;  // Максимальный угол наклона при взлете   
+
+    // POLYMORPHISM
     protected override void Move()
     {
-        // Вычисляем вектор движения вперед (куда направлен синий вектор локальной оси Z)
-        Vector3 forwardVelocity = transform.forward * moveSpeed;
+        if (moveSpeed < maxSpeed)
+        {
+            moveSpeed += acceleration * Time.fixedDeltaTime;
+            moveSpeed = Mathf.Min(moveSpeed, maxSpeed);
+        }
 
-        // Сохраняем текущую скорость по вертикали (чтобы работала гравитация), но меняем X и Z
-        rb.linearVelocity = new Vector3(forwardVelocity.x, rb.linearVelocity.y, forwardVelocity.z);  
+        // 2. Вычисляем движение вперед
+        Vector3 forwardVelocity = transform.forward * moveSpeed;
+        float verticalVelocity = rb.linearVelocity.y;
+
+        // 3. Проверяем, достигли ли мы взлетной скорости
+        if (moveSpeed >= maxSpeed)
+        {
+            // Плавно меняем вертикальную скорость, чтобы преодолеть гравитацию
+            verticalVelocity = Mathf.Lerp(verticalVelocity, liftForce, Time.fixedDeltaTime * 2f);
+
+            // Задираем нос самолета вверх (в Unity отрицательный угол по X поднимает нос)
+            Quaternion targetRotation = Quaternion.Euler(-maxPitchAngle, transform.eulerAngles.y, transform.eulerAngles.z);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, pitchSpeed * Time.fixedDeltaTime);
+        }
+
+        // 4. Применяем итоговую скорость
+        rb.linearVelocity = new Vector3(forwardVelocity.x, verticalVelocity, forwardVelocity.z);
     }
 
+    // POLYMORPHISM
     protected override void TurnOn()
-    {               
-        if(propeler == null)
+    {
+        if (propeler == null)
         {
             propeler = GameObject.Find("Propellor");
         }
         propeler.transform.Rotate(0, 0, rotateSpeed);
     }
 
+    // POLYMORPHISM
     public override string GetData()
     {
         return base.GetData() + "Single-engine aircraft:\n" +

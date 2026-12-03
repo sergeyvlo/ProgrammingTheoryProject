@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace MainScene
 {    
+    // INHERITANCE
     public class MenuUIHandler : MonoBehaviour
     {
         public Button getDataButton;
@@ -13,6 +14,8 @@ namespace MainScene
         public Button resetButton;
         public TextMeshProUGUI dataText;
         public GameObject dataContainer;
+
+        private bool isDataShow = false;
         
         void Start()
         {            
@@ -22,31 +25,59 @@ namespace MainScene
             moveButton.onClick.AddListener(Move);
             resetButton.onClick.AddListener(Reset);
             getDataButton.onClick.AddListener(GetData);           
-        }       
+        }
 
+        void Update()
+        {
+            if (MainManager.Instance.IsBound)
+            {
+                Reset();
+            }
+        }
+
+        // ABSTRACTION
         private void GetData()
         {
-            dataContainer.SetActive(true);
-            dataText.text = MainManager.Instance.GetDataInfo();
+            if (!isDataShow)
+            {
+                dataContainer.SetActive(true);
+                dataText.text = MainManager.Instance.GetDataInfo();
+            }
+            else
+            {
+                dataContainer.SetActive(false);
+            }
+            isDataShow = !isDataShow;
         }
 
+        // ABSTRACTION
         private void TurnOn()
         {
-            dataContainer.SetActive(false);
             MainManager.Instance.TurnOn();
+
+            dataContainer.SetActive(false);
             moveButton.interactable = true;
+            turnOnButton.interactable = false;
+            isDataShow = false;
         }
 
+        // ABSTRACTION
         private void Move()
         {
             MainManager.Instance.Move();
+            moveButton.interactable = false;
         }
 
+        // ABSTRACTION
         private void Reset()
         {
-            dataContainer.SetActive(false);
             MainManager.Instance.Reset();
+            MainManager.Instance.IsBound = false;
+
+            dataContainer.SetActive(false);            
             moveButton.interactable = false;
+            turnOnButton.interactable = true;
+            isDataShow = false;            
         }
                         
         public void BackToMenu()
